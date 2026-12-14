@@ -1,4 +1,4 @@
-
+﻿
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -6,7 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../bloc/reporte_bloc.dart';
 import '../bloc/events/reporte_event.dart';
 import '../bloc/states/reporte_state.dart';
-import '../data/repositories/reporte_repository.dart';
+import '../domain/repositories/reporte_repository.dart';
 import '../models/reporte_dano.dart';
 
 class ReporteFormScreen extends StatefulWidget {
@@ -63,7 +63,7 @@ class _ReporteFormScreenState extends State<ReporteFormScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ReporteBloc(ReporteRepository())
+      create: (context) => ReporteBloc(context.read<ReporteRepository>())
         ..add(CargarReportes()),
       child: Builder(
         builder: (context) => BlocListener<ReporteBloc, ReporteState>(
@@ -84,14 +84,14 @@ class _ReporteFormScreenState extends State<ReporteFormScreen> {
             }
           },
           child: Scaffold(
-            appBar: AppBar(title: const Text('Reportar daño agrícola')),
+            appBar: AppBar(title: const Text('Reportar daÃ±o agrÃ­cola')),
             body: Form(
               key: _formKey,
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
                   const Text(
-                    'Registra el daño ocurrido en tu cultivo.',
+                    'Registra el daÃ±o ocurrido en tu cultivo.',
                     style: TextStyle(fontSize: 16),
                   ),
                   const SizedBox(height: 16),
@@ -100,14 +100,14 @@ class _ReporteFormScreenState extends State<ReporteFormScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: _tipoDano,
                     decoration: const InputDecoration(
-                      labelText: 'Tipo de daño',
+                      labelText: 'Tipo de daÃ±o',
                       border: OutlineInputBorder(),
                     ),
                     items: [
                       'Granizada',
                       'Helada',
-                      'Sequía',
-                      'Inundación',
+                      'SequÃ­a',
+                      'InundaciÃ³n',
                       'Lluvia intensa',
                     ].map((tipo) => DropdownMenuItem(
                       value: tipo,
@@ -120,15 +120,15 @@ class _ReporteFormScreenState extends State<ReporteFormScreen> {
                     },
                   ),
                   const SizedBox(height: 14),
-                  _campo(_descripcion, 'Descripción del daño', maxLines: 3),
+                  _campo(_descripcion, 'DescripciÃ³n del daÃ±o', maxLines: 3),
                   _campo(
                     _superficie,
-                    'Superficie afectada (hectáreas)',
+                    'Superficie afectada (hectÃ¡reas)',
                     numeric: true,
                   ),
                   _campo(
                     _perdida,
-                    'Pérdida estimada (Bs)',
+                    'PÃ©rdida estimada (Bs)',
                     numeric: true,
                   ),
                   const SizedBox(height: 20),
@@ -171,7 +171,7 @@ class _ReporteFormScreenState extends State<ReporteFormScreen> {
           if (numeric &&
               (double.tryParse(valor.replaceAll(',', '.')) == null ||
                double.parse(valor.replaceAll(',', '.')) < 0)) {
-            return 'Ingresa un número válido';
+            return 'Ingresa un nÃºmero vÃ¡lido';
           }
           return null;
         },
@@ -179,3 +179,5 @@ class _ReporteFormScreenState extends State<ReporteFormScreen> {
     );
   }
 }
+
+

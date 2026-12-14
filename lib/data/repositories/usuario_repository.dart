@@ -1,18 +1,18 @@
-
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/entities/usuario.dart';
+import '../../domain/repositories/usuario_repository.dart';
 import '../database/alerta_database.dart';
-import '../../models/usuario.dart';
+import '../models/usuario_model.dart';
 
-class UsuarioRepository {
+class UsuarioRepositoryImpl implements UsuarioRepository {
   final AlertaDatabase _database = AlertaDatabase.instance;
   final Uuid _uuid = const Uuid();
 
-  // Generar una sal aleatoria para la contraseña.
   String _generarHash(String contrasena) {
     final aleatorio = Random.secure();
     final sal = List<int>.generate(
@@ -26,7 +26,7 @@ class UsuarioRepository {
     return '${base64Encode(sal)}:$hash';
   }
 
-  // CREATE: registrar agricultor.
+  @override
   Future<void> registrarUsuario({
     required String nombre,
     required String celular,
@@ -42,11 +42,10 @@ class UsuarioRepository {
       fechaCreacion: DateTime.now(),
     );
 
-    await db.insert('usuarios', usuario.toMap());
+    await db.insert('usuarios', UsuarioModel.toMap(usuario));
   }
 
-  // READ: buscar usuario por celular.
-  Future<Usuario?> buscarPorCelular(String celular) async {
+  Future<Usuario?> _buscarPorCelular(String celular) async {
     final db = await _database.database;
 
     final resultado = await db.query(
@@ -58,15 +57,15 @@ class UsuarioRepository {
 
     if (resultado.isEmpty) return null;
 
-    return Usuario.fromMap(resultado.first);
+    return UsuarioModel.fromMap(resultado.first);
   }
 
-  // LOGIN: verificar contraseña.
+  @override
   Future<Usuario?> iniciarSesion({
     required String celular,
     required String contrasena,
   }) async {
-    final usuario = await buscarPorCelular(celular);
+    final usuario = await _buscarPorCelular(celular);
 
     if (usuario == null) return null;
 

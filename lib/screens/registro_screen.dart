@@ -1,8 +1,10 @@
+﻿import 'package:flutter_bloc/flutter_bloc.dart';
+import '../domain/repositories/usuario_repository.dart';
+import '../domain/usecases/registrar_usuario.dart';
 
 import 'package:material_ui/material_ui.dart';
 
 
-import '../data/repositories/usuario_repository.dart';
 
 class RegistroScreen extends StatefulWidget {
   const RegistroScreen({super.key});
@@ -17,8 +19,6 @@ class _RegistroScreenState extends State<RegistroScreen> {
   final _nombreController = TextEditingController();
   final _celularController = TextEditingController();
   final _contrasenaController = TextEditingController();
-
-  final _repository = UsuarioRepository();
 
   bool _cargando = false;
   bool _mostrarContrasena = false;
@@ -37,7 +37,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
     setState(() => _cargando = true);
 
     try {
-      await _repository.registrarUsuario(
+      await RegistrarUsuario(context.read<UsuarioRepository>())(
         nombre: _nombreController.text,
         celular: _celularController.text,
         contrasena: _contrasenaController.text,
@@ -125,13 +125,13 @@ class _RegistroScreenState extends State<RegistroScreen> {
                 controller: _celularController,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
-                  labelText: 'Número de celular',
+                  labelText: 'NÃºmero de celular',
                   prefixIcon: Icon(Icons.phone),
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().length < 7) {
-                    return 'Ingresa un celular válido';
+                    return 'Ingresa un celular vÃ¡lido';
                   }
                   return null;
                 },
@@ -142,7 +142,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                 controller: _contrasenaController,
                 obscureText: !_mostrarContrasena,
                 decoration: InputDecoration(
-                  labelText: 'Contraseña',
+                  labelText: 'ContraseÃ±a',
                   prefixIcon: const Icon(Icons.lock),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
@@ -187,3 +187,4 @@ class _RegistroScreenState extends State<RegistroScreen> {
     );
   }
 }
+

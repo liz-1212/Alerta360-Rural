@@ -1,24 +1,40 @@
+﻿import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../data/repositories/reporte_repository.dart';
+import '../domain/repositories/reporte_repository.dart';
+import '../domain/usecases/agregar_reporte.dart' as usecases;
+import '../domain/usecases/obtener_reportes.dart' as usecases;
+import '../domain/usecases/actualizar_reporte.dart' as usecases;
+import '../domain/usecases/eliminar_reporte.dart' as usecases;
+import '../domain/usecases/buscar_reportes.dart' as usecases;
 import 'events/reporte_event.dart';
 import 'states/reporte_state.dart';
 
 class ReporteBloc extends Bloc<ReporteEvent, ReporteState> {
-  final ReporteRepository repository;
+  final usecases.AgregarReporte _agregar;
+  final usecases.ObtenerReportes _obtener;
+  final usecases.ActualizarReporte _actualizar;
+  final usecases.EliminarReporte _eliminar;
+  final usecases.BuscarReportes _buscar;
 
-  ReporteBloc(this.repository) : super(const ReporteState()) {
+  ReporteBloc(ReporteRepository repository)
+      : _agregar = usecases.AgregarReporte(repository),
+        _obtener = usecases.ObtenerReportes(repository),
+        _actualizar = usecases.ActualizarReporte(repository),
+        _eliminar = usecases.EliminarReporte(repository),
+        _buscar = usecases.BuscarReportes(repository),
+        super(ReporteState()) {
 
-    // READ: cargar reportes
     on<CargarReportes>((event, emit) async {
       emit(state.copyWith(
         cargando: true,
         limpiarError: true,
+        limpiarOperacion: true,
       ));
 
       try {
-        final reportes = await repository.obtenerReportes();
+        final reportes = await _obtener(
+          productorId: event.productorId,
+        );
 
         emit(state.copyWith(
           reportes: reportes,
@@ -27,58 +43,120 @@ class ReporteBloc extends Bloc<ReporteEvent, ReporteState> {
       } catch (e) {
         emit(state.copyWith(
           cargando: false,
-          error: e.toString(),
+          error: 'No se pudieron cargar los reportes: $e',
         ));
       }
     });
 
-    // CREATE: agregar reporte
     on<AgregarReporte>((event, emit) async {
-      try {
-        await repository.agregarReporte(event.reporte);
-        final reportes = await repository.obtenerReportes();
+      emit(state.copyWith(
+        cargando: true,
+        limpiarError: true,
+        limpiarOperacion: true,
+      ));
 
-        emit(state.copyWith(reportes: reportes));
+      try {
+        await _agregar(event.reporte);
+
+        final reportes = await _obtener(
+          productorId: event.reporte.productorId,
+        );
+
+        emit(state.copyWith(
+          reportes: reportes,
+          cargando: false,
+          operacionCompletada: 'crear',
+          operacionCompletadaId: event.reporte.id,
+        ));
       } catch (e) {
-        emit(state.copyWith(error: e.toString()));
+        emit(state.copyWith(
+          cargando: false,
+          error: 'No se pudo guardar el reporte: $e',
+        ));
       }
     });
 
-    // UPDATE: editar reporte
     on<EditarReporte>((event, emit) async {
-      try {
-        await repository.actualizarReporte(event.reporte);
-        final reportes = await repository.obtenerReportes();
+      emit(state.copyWith(
+        cargando: true,
+        limpiarError: true,
+        limpiarOperacion: true,
+      ));
 
-        emit(state.copyWith(reportes: reportes));
+      try {
+        await _actualizar(event.reporte);
+
+        final reportes = await _obtener(
+          productorId: event.reporte.productorId,
+        );
+
+        emit(state.copyWith(
+          reportes: reportes,
+          cargando: false,
+          operacionCompletada: 'editar',
+          operacionCompletadaId: event.reporte.id,
+        ));
       } catch (e) {
-        emit(state.copyWith(error: e.toString()));
+        emit(state.copyWith(
+          cargando: false,
+          error: 'No se pudo actualizar el reporte: $e',
+        ));
       }
     });
 
-    // DELETE: eliminar reporte
     on<EliminarReporte>((event, emit) async {
-      try {
-        await repository.eliminarReporte(event.id);
-        final reportes = await repository.obtenerReportes();
+      emit(state.copyWith(
+        cargando: true,
+        limpiarError: true,
+        limpiarOperacion: true,
+      ));
 
-        emit(state.copyWith(reportes: reportes));
+      try {
+        await _eliminar(event.id);
+
+        final reportes = await _obtener(
+          productorId: event.productorId,
+        );
+
+        emit(state.copyWith(
+          reportes: reportes,
+          cargando: false,
+          operacionCompletada: 'eliminar',
+          operacionCompletadaId: event.id,
+        ));
       } catch (e) {
-        emit(state.copyWith(error: e.toString()));
+        emit(state.copyWith(
+          cargando: false,
+          error: 'No se pudo eliminar el reporte: $e',
+        ));
       }
     });
 
-    // SEARCH: buscar por tipo de daño
     on<BuscarReportes>((event, emit) async {
-      try {
-        final reportes = event.tipo.isEmpty
-            ? await repository.obtenerReportes()
-            : await repository.buscarPorTipo(event.tipo);
+      emit(state.copyWith(
+        cargando: true,
+        limpiarError: true,
+        limpiarOperacion: true,
+      ));
 
-        emit(state.copyWith(reportes: reportes));
+      try {
+        final reportes = await _buscar(
+          tipo: event.tipo,
+          comunidad: event.comunidad,
+          productorId: event.productorId,
+        );
+
+        emit(state.copyWith(
+          reportes: reportes,
+          cargando: false,
+        ));
       } catch (e) {
-        emit(state.copyWith(error: e.toString()));
+        emit(state.copyWith(
+          cargando: false,
+          error: 'No se pudo realizar la búsqueda: $e',
+        ));
       }
     });
   }
 }
+

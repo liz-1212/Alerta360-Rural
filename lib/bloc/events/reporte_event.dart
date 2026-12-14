@@ -1,9 +1,12 @@
-
-import '../../models/reporte_dano.dart';
+﻿import '../../models/reporte_dano.dart';
 
 abstract class ReporteEvent {}
 
-class CargarReportes extends ReporteEvent {}
+class CargarReportes extends ReporteEvent {
+  final String? productorId;
+
+  CargarReportes({this.productorId});
+}
 
 class AgregarReporte extends ReporteEvent {
   final ReporteDano reporte;
@@ -19,12 +22,19 @@ class EditarReporte extends ReporteEvent {
 
 class EliminarReporte extends ReporteEvent {
   final String id;
+  final String? productorId;
 
-  EliminarReporte(this.id);
+  EliminarReporte(this.id, {this.productorId});
 }
 
 class BuscarReportes extends ReporteEvent {
   final String tipo;
+  final String comunidad;
+  final String? productorId;
 
-  BuscarReportes(this.tipo);
+  BuscarReportes({
+    this.tipo = '',
+    this.comunidad = '',
+    this.productorId,
+  });
 }

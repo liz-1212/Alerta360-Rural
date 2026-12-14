@@ -1,70 +1,105 @@
-
+﻿import '../../domain/entities/reporte_dano.dart';
+import '../../domain/repositories/reporte_repository.dart';
 import '../database/alerta_database.dart';
-import '../../models/reporte_dano.dart';
+import '../models/reporte_dano_model.dart';
 
-class ReporteRepository {
+class ReporteRepositoryImpl implements ReporteRepository {
   final AlertaDatabase _database = AlertaDatabase.instance;
 
-  // CREATE: registrar reporte
+  @override
   Future<void> agregarReporte(ReporteDano reporte) async {
     final db = await _database.database;
 
     await db.insert(
       'reportes_dano',
-      reporte.toMap(),
+      ReporteDanoModel.toMap(reporte),
     );
   }
 
-  // READ: consultar reportes
-  Future<List<ReporteDano>> obtenerReportes() async {
+  @override
+  Future<List<ReporteDano>> obtenerReportes({
+    String? productorId,
+  }) async {
     final db = await _database.database;
 
     final resultado = await db.query(
       'reportes_dano',
+      where: productorId == null ? null : 'productor_id = ?',
+      whereArgs: productorId == null ? null : [productorId],
       orderBy: 'fecha_creacion DESC',
     );
 
     return resultado
-        .map((fila) => ReporteDano.fromMap(fila))
+        .map((fila) => ReporteDanoModel.fromMap(fila))
         .toList();
   }
 
-  // UPDATE: actualizar reporte
+  @override
   Future<void> actualizarReporte(ReporteDano reporte) async {
     final db = await _database.database;
 
-    await db.update(
+    final filasActualizadas = await db.update(
       'reportes_dano',
-      reporte.toMap(),
+      ReporteDanoModel.toMap(reporte),
       where: 'id = ?',
       whereArgs: [reporte.id],
     );
+
+    if (filasActualizadas == 0) {
+      throw Exception('No se encontró el reporte que deseas editar.');
+    }
   }
 
-  // DELETE: eliminar reporte
+  @override
   Future<void> eliminarReporte(String id) async {
     final db = await _database.database;
 
-    await db.delete(
+    final filasEliminadas = await db.delete(
       'reportes_dano',
       where: 'id = ?',
       whereArgs: [id],
     );
+
+    if (filasEliminadas == 0) {
+      throw Exception('No se encontró el reporte que deseas eliminar.');
+    }
   }
 
-  // SEARCH: buscar por tipo de daño
-  Future<List<ReporteDano>> buscarPorTipo(String tipo) async {
+  @override
+  Future<List<ReporteDano>> buscarReportes({
+    String tipo = '',
+    String comunidad = '',
+    String? productorId,
+  }) async {
     final db = await _database.database;
+
+    final condiciones = <String>[];
+    final argumentos = <Object>[];
+
+    if (productorId != null) {
+      condiciones.add('productor_id = ?');
+      argumentos.add(productorId);
+    }
+
+    if (tipo.trim().isNotEmpty) {
+      condiciones.add('tipo_dano LIKE ?');
+      argumentos.add('%${tipo.trim()}%');
+    }
+
+    if (comunidad.trim().isNotEmpty) {
+      condiciones.add('comunidad LIKE ?');
+      argumentos.add('%${comunidad.trim()}%');
+    }
 
     final resultado = await db.query(
       'reportes_dano',
-      where: 'tipo_dano LIKE ?',
-      whereArgs: ['%$tipo%'],
+      where: condiciones.isEmpty ? null : condiciones.join(' AND '),
+      whereArgs: condiciones.isEmpty ? null : argumentos,
       orderBy: 'fecha_creacion DESC',
     );
 
     return resultado
-        .map((fila) => ReporteDano.fromMap(fila))
+        .map((fila) => ReporteDanoModel.fromMap(fila))
         .toList();
   }
 }

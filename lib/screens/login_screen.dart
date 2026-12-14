@@ -1,8 +1,10 @@
+﻿import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../data/repositories/usuario_repository.dart';
-import '../models/usuario.dart';
+import '../domain/repositories/usuario_repository.dart';
+import '../domain/usecases/iniciar_sesion.dart';
+import '../domain/entities/usuario.dart';
 import 'registro_screen.dart';
 import 'inicio_screen.dart';
 
@@ -17,7 +19,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _celularController = TextEditingController();
   final _contrasenaController = TextEditingController();
 
-  final _repository = UsuarioRepository();
 
   bool _cargando = false;
   bool _mostrarContrasena = false;
@@ -34,7 +35,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _contrasenaController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Completa tu celular y contraseña'),
+          content: Text('Completa tu celular y contraseÃ±a'),
         ),
       );
       return;
@@ -43,7 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _cargando = true);
 
     try {
-      final Usuario? usuario = await _repository.iniciarSesion(
+      final casoUso = IniciarSesion(context.read<UsuarioRepository>());
+      final Usuario? usuario = await casoUso(
         celular: _celularController.text,
         contrasena: _contrasenaController.text,
       );
@@ -53,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (usuario == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Celular o contraseña incorrectos'),
+            content: Text('Celular o contraseÃ±a incorrectos'),
           ),
         );
         return;
@@ -69,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error al iniciar sesión: $e')),
+        SnackBar(content: Text('Error al iniciar sesiÃ³n: $e')),
       );
     } finally {
       if (mounted) {
@@ -112,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _celularController,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
-                  labelText: 'Número de celular',
+                  labelText: 'NÃºmero de celular',
                   prefixIcon: Icon(Icons.phone),
                   border: OutlineInputBorder(),
                 ),
@@ -123,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _contrasenaController,
                 obscureText: !_mostrarContrasena,
                 decoration: InputDecoration(
-                  labelText: 'Contraseña',
+                  labelText: 'ContraseÃ±a',
                   prefixIcon: const Icon(Icons.lock),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
@@ -166,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   );
                 },
-                child: const Text('¿No tienes cuenta? Crear cuenta'),
+                child: const Text('Â¿No tienes cuenta? Crear cuenta'),
               ),
             ],
           ),
@@ -175,3 +177,5 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+
+

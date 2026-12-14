@@ -1,9 +1,11 @@
-
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 import '../models/usuario.dart';
 import 'reporte_form_screen.dart';
 import 'mis_reportes_screen.dart';
+import '../active_recall/screens/recall_screen.dart';
+import '../presentation/clima/screens/clima_screen.dart';
+import '../presentation/clima/widgets/resumen_clima_inicio.dart';
 
 class InicioScreen extends StatelessWidget {
   final Usuario usuario;
@@ -19,7 +21,7 @@ class InicioScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Alerta360 Rural'),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,6 +35,8 @@ class InicioScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text('Protegemos el trabajo del campo.'),
+            const SizedBox(height: 16),
+            const ResumenClimaInicio(),
             const SizedBox(height: 28),
             FilledButton.icon(
               onPressed: () {
@@ -66,19 +70,23 @@ class InicioScreen extends StatelessWidget {
             const SizedBox(height: 14),
             OutlinedButton.icon(
               onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Clima y alertas'),
-                    content: const Text(
-                      'Este módulo se implementará en una siguiente versión.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Aceptar'),
-                      ),
-                    ],
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const RecallScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.psychology),
+              label: const Text('Aprender con Active Recall'),
+            ),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ClimaScreen(),
                   ),
                 );
               },
@@ -91,3 +99,6 @@ class InicioScreen extends StatelessWidget {
     );
   }
 }
+
+
+
